@@ -8,6 +8,14 @@ export function useSocket({ enabled, onPacketBatch, onNewAlert, onAlertUpdated, 
 
   useEffect(() => {
     if (!enabled) return;
+    const isServerlessOrigin =
+      typeof window !== 'undefined' &&
+      window.location.hostname.endsWith('.vercel.app') &&
+      !import.meta.env.VITE_API_BASE_URL;
+    if (isServerlessOrigin) {
+      return;
+    }
+
     const baseUrl = import.meta.env.VITE_API_BASE_URL || undefined;
     const socket = io(baseUrl, {
       transports: ['websocket', 'polling'],
@@ -29,4 +37,3 @@ export function useSocket({ enabled, onPacketBatch, onNewAlert, onAlertUpdated, 
 
   return { connected };
 }
-

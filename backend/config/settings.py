@@ -38,13 +38,15 @@ def _get_or_generate_runtime_secret(env_var: str) -> str:
 class Config:
     """Base Flask configuration."""
 
+    IS_VERCEL = os.getenv("VERCEL") == "1"
     PROJECT_ROOT = PROJECT_ROOT
     BACKEND_DIR = BASE_DIR
-    INSTANCE_DIR = BASE_DIR / "instance"
-    UPLOAD_FOLDER = str((BASE_DIR / os.getenv("UPLOAD_FOLDER", "../uploads")).resolve())
-    LOG_FOLDER = str((PROJECT_ROOT / "logs").resolve())
+    _writable_root = Path("/tmp/sentinel_nids") if IS_VERCEL else BASE_DIR
+    INSTANCE_DIR = _writable_root / "instance"
+    UPLOAD_FOLDER = "/tmp/sentinel_nids/uploads" if IS_VERCEL else str((BASE_DIR / os.getenv("UPLOAD_FOLDER", "../uploads")).resolve())
+    LOG_FOLDER = "/tmp/sentinel_nids/logs" if IS_VERCEL else str((PROJECT_ROOT / "logs").resolve())
     DATASETS_FOLDER = str((PROJECT_ROOT / "datasets").resolve())
-    MODELS_STORE_FOLDER = str((BASE_DIR / "models_store").resolve())
+    MODELS_STORE_FOLDER = "/tmp/sentinel_nids/models_store" if IS_VERCEL else str((BASE_DIR / "models_store").resolve())
 
     SECRET_KEY = _get_or_generate_runtime_secret("SECRET_KEY")
     JWT_SECRET_KEY = _get_or_generate_runtime_secret("JWT_SECRET_KEY")
@@ -53,7 +55,9 @@ class Config:
     )
     JWT_TOKEN_LOCATION = ["headers"]
 
-    _db_url = os.getenv("DATABASE_URL", f"sqlite:///{(INSTANCE_DIR / 'nids.db').as_posix()}")
+    _db_url = os.getenv("DATABASE_URL") or os.getenv("POSTGRES_URL") or f"sqlite:///{(INSTANCE_DIR / 'nids.db').as_posix()}"
+    if _db_url.startswith("postgres://"):
+        _db_url = _db_url.replace("postgres://", "postgresql://", 1)
     if _db_url.startswith("sqlite:///") and not _db_url.startswith("sqlite:////"):
         # Relative sqlite path: anchor inside instance directory
         rel_name = _db_url.replace("sqlite:///", "", 1)
@@ -65,7 +69,10 @@ class Config:
 
     CORS_ORIGINS = [
         origin.strip()
-        for origin in os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",")
+        for origin in os.getenv(
+            "CORS_ORIGINS",
+            "http://localhost:5173,http://127.0.0.1:5173,https://sentinel-nids-seven.vercel.app,https://sentinel-nids-pro-team07.vercel.app",
+        ).split(",")
         if origin.strip()
     ]
 

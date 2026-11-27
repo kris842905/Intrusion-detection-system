@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import threading
 import time
 from collections import defaultdict, deque
@@ -247,6 +248,17 @@ class PacketCaptureManager:
                 details=f"Started SIMULATION monitoring ({scenario})",
             )
             db.session.commit()
+
+            # On serverless runtimes (Vercel), run the controlled scenario burst synchronously
+            # so packets, alerts, and ML predictions are persisted before the HTTP response returns.
+            if os.getenv("VERCEL") == "1":
+                pkts, auths = generate_scenario_burst(scenario)
+                self._process_packet_batch(session.id, pkts[:packet_limit], auth_events=auths, run_ml=True)
+                session.status = "COMPLETED"
+                session.ended_at = utc_now()
+                db.session.commit()
+                self._active_session_id = None
+                return session
 
             def _sim_loop(sess_id: int, scen: str, limit: int):
                 assert self._app is not None
