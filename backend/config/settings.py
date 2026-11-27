@@ -45,7 +45,7 @@ class Config:
     INSTANCE_DIR = _writable_root / "instance"
     UPLOAD_FOLDER = "/tmp/sentinel_nids/uploads" if IS_VERCEL else str((BASE_DIR / os.getenv("UPLOAD_FOLDER", "../uploads")).resolve())
     LOG_FOLDER = "/tmp/sentinel_nids/logs" if IS_VERCEL else str((PROJECT_ROOT / "logs").resolve())
-    DATASETS_FOLDER = str((PROJECT_ROOT / "datasets").resolve())
+    DATASETS_FOLDER = "/tmp/sentinel_nids/datasets" if IS_VERCEL else str((PROJECT_ROOT / "datasets").resolve())
     MODELS_STORE_FOLDER = "/tmp/sentinel_nids/models_store" if IS_VERCEL else str((BASE_DIR / "models_store").resolve())
 
     SECRET_KEY = _get_or_generate_runtime_secret("SECRET_KEY")
