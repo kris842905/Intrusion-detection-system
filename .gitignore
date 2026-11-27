@@ -1,0 +1,36 @@
+# Python & Virtual Environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.egg-info/
+
+# Node & Frontend Build
+node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Environment & Secrets (NEVER commit real secrets)
+.env
+.env.local
+.env.*.local
+
+# Runtime SQLite Databases, Uploads, Logs & Trained Artifacts
+backend/instance/
+*.db
+*.sqlite
+*.sqlite3
+uploads/*
+!uploads/.gitkeep
+logs/*
+!logs/.gitkeep
+backend/models_store/*.joblib
+backend/models_store/metrics.json
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
